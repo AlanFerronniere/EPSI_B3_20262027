@@ -1,7 +1,7 @@
 > Northwind et Pubs : https://github.com/microsoft/sql-server-samples/tree/master/samples/databases/northwind-pubs
 
 Vous pouvez éxécuter ces requêtes sur le serveur 172.16.130.77 avec epsi_sql / Pssql52#
-
+Entraînez vous en ne prenant que l'énoncé de la requête et en analysant la structure de la BDD (les schémas de ces 2 BDD sont trouvables sur Google si vous n'arrivez pas à les générer dans vôtre outil de requêtage)
 # Révision SQL - Requêtes sur Pubs
 
 ## 1. Requêtes de base et Filtres

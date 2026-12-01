@@ -12,6 +12,10 @@ Révision faite en cours séance du 30/11/2026
 
 ## 3. [[Principe de base de la création de BDD]]
 
+## [[Modalité d'évaluation]] le 12/01/2026
+
+
+
 
 
 
