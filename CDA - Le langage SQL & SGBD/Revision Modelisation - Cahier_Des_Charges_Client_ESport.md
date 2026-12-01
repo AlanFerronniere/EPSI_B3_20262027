@@ -50,47 +50,115 @@ Nous souhaitons donc mettre en place une **base de données centralisée, fiable
 
 ---
 
-## 3. Besoins fonctionnels attendus
+# CORRECTION
 
-Pour garantir la cohérence des données, la logique métier doit être portée directement par le système de base de données :
+```mermaid
+classDiagram
+    class Jeu {
+        +int IdJeu
+        +string Nom
+        +string Editeur
+        +int FormatEquipe
+    }
 
-1. **Consultations et indicateurs prêts à l'emploi :**
-   - **Profil public d'un joueur :** pseudo, pays, équipe actuelle éventuelle, nombre de matchs joués et nombre de titres MVP — **sans jamais exposer son adresse e-mail ni son statut de bannissement**.
-   - **Classement d'un tournoi :** pour chaque équipe validée, nombre de matchs joués, victoires, défaites, points marqués et points encaissés.
-   - **Bilan financier d'un tournoi :** comparaison entre le cashprize annoncé, le total financé par les sponsors, le total déjà versé et le reste à verser.
-   - **Historique récent d'une équipe :** pouvoir consulter rapidement les *N* derniers matchs terminés d'une équipe (adversaire, score, victoire/défaite).
-   - **Vérification d'éligibilité :** pouvoir lister les joueurs actifs et non sanctionnés d'une équipe pour un tournoi donné.
+    class Joueur {
+        +int IdJoueur
+        +string Pseudo
+        +string Email
+        +string Pays
+        +datetime DateInscription
+        +bool EstBanni
+    }
 
-2. **Opérations métier sécurisées (tout ou rien) :**
-   - Inscrire une équipe à un tournoi (avec contrôle du statut du tournoi, de l'absence de doublon et de l'effectif éligible).
-   - Transférer un joueur vers une nouvelle équipe (clôture de l'ancienne appartenance et création de la nouvelle en une seule opération indivisible).
-   - Clôturer un match (validation des scores, désignation du vainqueur et passage au statut *Terminé*).
-   - Verser un gain à une équipe (contrôle du plafond de cashprize).
+    class Equipe {
+        +int IdEquipe
+        +string Nom
+        +string Tag
+        +date DateCreation
+        +int IdCapitaine
+    }
 
----
+    class MembreEquipe {
+        +int IdMembre
+        +string RoleInGame
+        +date DateEntree
+        +date DateSortie
+    }
 
-## 4. Exigences d'hébergement, de continuité et de sécurité
+    class Tournoi {
+        +int IdTournoi
+        +string Nom
+        +date DateDebut
+        +date DateFin
+        +decimal CashprizeTotal
+        +string Statut
+    }
 
-La plateforme doit être hébergée sur notre infrastructure virtualisée (**Proxmox**) et répondre aux exigences suivantes :
+    class InscriptionTournoi {
+        +datetime DateInscription
+        +string StatutValidation
+        +int Seed
+    }
 
-- **Hébergement & Réseau :**
-  - Déploiement d'un serveur dédié accessible uniquement depuis les postes et réseaux autorisés (pare-feu configuré, flux chiffrés).
-- **Continuité d'activité & Sauvegardes :**
-  - Aucune perte de données tolérée en cas de panne ou d'erreur humaine.
-  - Mise en place d'une stratégie de sauvegarde régulière permettant de **restaurer l'état de la base à un instant précis** juste avant un incident.
-  - Une démonstration de restauration après incident simulé devra prouver que le plan de reprise fonctionne.
-- **Cloisonnement et sécurité des accès :**
-  - Les comptes d'administration par défaut doivent être sécurisés/désactivés.
-  - Trois profils d'accès distincts doivent être mis en place selon le **principe du moindre privilège** :
-    1. **Application web publique :** ne doit jamais pouvoir lire ou modifier directement les données brutes (notamment les e-mails des joueurs) ; elle doit uniquement passer par les consultations publiques et les opérations métier autorisées.
-    2. **Staff d'arbitrage :** peut consulter les classements et les traces d'audit, et exécuter l'opération de clôture des matchs.
-    3. **Analyste / Reporting :** accès en lecture seule uniquement aux bilans et classements synthétiques, sans accès aux données personnelles.
+    class Sponsor {
+        +int IdSponsor
+        +string Nom
+        +string Secteur
+        +string ContactEmail
+    }
 
----
+    class SponsoringTournoi {
+        +decimal MontantContribution
+        +date DateContrat
+    }
 
-## 5. Livrables attendus
+    class Match {
+        +int IdMatch
+        +string Round
+        +datetime DateHeurePrevue
+        +int ScoreA
+        +int ScoreB
+        +string Statut
+    }
 
-- Un dossier de conception (modèle conceptuel et relationnel répondant à l'ensemble des règles métier).
-- L'ensemble des scripts de création, de peuplement (jeu de données réaliste), d'opérations métier et de sécurisation.
-- La documentation d'architecture système/réseau, la procédure de sauvegarde/restauration et le compte-rendu de test de reprise après incident.
-- Une recette croisée démontrant que les accès de l'application web fonctionnent comme prévu tout en bloquant tout accès direct aux données sensibles.
+    class StatJoueurMatch {
+        +int Kills
+        +int Deaths
+        +int Assists
+        +bool EstMVP
+    }
+
+    class Sanction {
+        +int IdSanction
+        +string Motif
+        +date DateDebut
+        +date DateFin
+    }
+
+    class Payout {
+        +int IdPayout
+        +int ClassementFinal
+        +decimal MontantVerse
+        +datetime DateVersement
+    }
+
+    Jeu "1" --> "0..*" Tournoi : concerne
+    Joueur "1" --> "0..*" Equipe : est capitaine
+    Joueur "1" --> "0..*" MembreEquipe : appartient
+    Equipe "1" --> "1..*" MembreEquipe : regroupe
+    Equipe "1" --> "0..*" InscriptionTournoi : s'inscrit
+    Tournoi "1" --> "0..*" InscriptionTournoi : recoit
+    Sponsor "1" --> "0..*" SponsoringTournoi : finance
+    Tournoi "1" --> "0..*" SponsoringTournoi : est finance
+    Tournoi "1" *-- "0..*" Match : contient
+    Equipe "1" --> "0..*" Match : joue en A
+    Equipe "1" --> "0..*" Match : joue en B
+    Equipe "0..1" <-- "0..*" Match : remporte
+    Match "1" *-- "0..*" StatJoueurMatch : detaille
+    Joueur "1" --> "0..*" StatJoueurMatch : realise
+    Joueur "1" --> "0..*" Sanction : subit
+    Tournoi "0..1" <-- "0..*" Sanction : s'applique a
+    Tournoi "1" *-- "0..*" Payout : distribue
+    Equipe "1" --> "0..*" Payout : percoit
+```
+
