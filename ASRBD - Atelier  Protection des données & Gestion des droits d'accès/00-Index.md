@@ -3,6 +3,7 @@
 ## Prérequis : une vm sur proxmox et des outils
 - [[Outils SQL Server]]
 - [[ANNEXE-Installation_SQLServer_Debian13]]
+- [[04-TP1_Administration_SQLServer_Debian13]] déroulé sur la vm
 
 ## Module EPSI
 
