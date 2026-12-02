@@ -1,5 +1,11 @@
 # ASRBD - Atelier : Protection des données & Gestion des droits d'accès (`BDOE634`)
 
+## Prérequis : une vm sur proxmox et des outils
+- [[Outils SQL Server]]
+- [[ANNEXE-Installation_SQLServer_Debian13]]
+
+## Module EPSI
+
 > [!INFO] Présentation du module
 > - **Code :** `BDOE634` — **Volume :** 8 h (2 séances de 4 h)
 > - **Certification :** ASRBD / RNCP 41996 — Bloc `BC01` (*Administrer le Système d'Information*)
@@ -11,9 +17,6 @@
 - **`ASRBD1.7`** : Administrer les bases de données avec méthode (instances, paramètres système, schémas, droits d'accès, stockages) et appliquer les bonnes pratiques d'exploitation pour assurer la disponibilité, l'intégrité et la confidentialité des données.
 - **`ASRBD1.8`** : Analyser l'activité et les performances des bases de données à partir des rapports et journaux collectés.
 - **`ASRBD1.9`** : Sécuriser et optimiser l'emplacement et la protection des fichiers de stockage (données, journaux, clés, audits).
-
-> [!TIP] Connexion depuis VS Code (extension MSSQL)
-> Lors de l'ajout de la connexion vers votre VM Debian 13 (`<IP_VM>,1433`), pensez à activer l'option **Trust Server Certificate** (`True`) si vous utilisez un certificat auto-signé sous Linux. En ligne de commande sur la VM, ajoutez le drapeau `-C` avec `sqlcmd` (`sqlcmd -S localhost -U sa -C`).
 
 ---
 

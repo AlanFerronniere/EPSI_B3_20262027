@@ -1,5 +1,8 @@
 # Outils SQL Server
 
+> [!TIP] Connexion sécurisée depuis les outils
+> Lors de l'ajout de la connexion vers votre VM Debian 13 (`<IP_VM>,1433`), pensez à activer l'option **Trust Server Certificate** (`True`) si vous utilisez un certificat auto-signé sous Linux. En ligne de commande sur la VM, ajoutez le drapeau `-C` avec `sqlcmd` (`sqlcmd -S localhost -U sa -C`).
+
 ## VS Code (recommandé)
 
 https://code.visualstudio.com/
